@@ -1,14 +1,21 @@
-<script setup lang="js">
+<script setup lang="ts">
 import { ref, watch } from 'vue';
-import * as AkloJS from './LetsLearnAklo.js';
+import type { Ref } from 'vue';
+import * as AkloJS from './LetsLearnAklo.ts';
 
-const { name } = defineProps(['name']);
+const { name } = defineProps<{ name: string }>();
 
-const bonds = ref(AkloJS.pcBonds[name].map((val) => ({ ...val })));
-const san = ref(AkloJS.CURRENT_SANITY[name]);
-const aklo = ref(AkloJS.AKLO_SKILL[name]);
+interface Bond extends AkloJS.Bond {
+  scoreLoss?: number,
+  showLoss?: boolean,
+  sanRoll?: number,
+  sanLoss?: number,
+}
+const bonds: Ref<Bond[]> = ref(AkloJS.PC_BONDS[name]?.map((val) => ({ ...val })) ?? []);
+const san = ref(AkloJS.CURRENT_SANITY[name] ?? 0);
+const aklo = ref(AkloJS.AKLO_SKILL[name] ?? 1);
 const month = ref(0);
-const lastRoll = ref({ val: null, show: false });
+const lastRoll: Ref<{ val: number | null, show: boolean }> = ref({ val: null, show: false });
 const projected = ref(true);
 const sanLoss = ref({ val: 0, show: false });
 
@@ -36,7 +43,7 @@ function advance() {
   }
 }
 
-function project(bond) {
+function project(bond: Bond) {
   const roll = d4();
   bond.score -= roll;
   bond.scoreLoss = -roll;
@@ -57,7 +64,7 @@ function project(bond) {
   }
 }
 
-function loseSanToBond(bond) {
+function loseSanToBond(bond: Bond) {
   const sanRoll = d100();
   if (sanRoll <= san.value) {
     if (sanRoll === 1 || sanRoll % 11 === 0) {

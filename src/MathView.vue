@@ -1,11 +1,11 @@
-<script setup lang="js">
+<script setup lang="ts">
 import { computed } from 'vue';
-import * as AkloJS from '@/LetsLearnAklo.js';
+import * as AkloJS from '@/LetsLearnAklo.ts';
 
-const props = defineProps(['name']);
-const name = computed(() => AkloJS.FULL_PC_NAMES[props.name]);
-const sanity = computed(() => AkloJS.CURRENT_SANITY[props.name]);
-const bonds = computed(() => AkloJS.pcBonds[props.name]);
+const props = defineProps<{ name: string }>();
+const name = computed(() => AkloJS.FULL_PC_NAMES[props.name] ?? props.name);
+const sanity = computed(() => AkloJS.CURRENT_SANITY[props.name] ?? 0);
+const bonds = computed(() => AkloJS.PC_BONDS[props.name] ?? []);
 
 const D6_AVG = calcAvgRoll(6);
 const D4_AVG = calcAvgRoll(4);
@@ -14,11 +14,11 @@ const remainingMonthsAvgNoProj = computed(() => D6_AVG * sanity.value);
 const additionalMonthsFromProj = computed(() => avgBondMitigation(bonds.value));
 const totalMonthsAvg = computed(() => remainingMonthsAvgNoProj.value + additionalMonthsFromProj.value);
 
-function avgBondMitigation(allBonds) {
+function avgBondMitigation(allBonds: AkloJS.Bond[]) {
   return allBonds.reduce((acc, bond) => acc + Math.max(Math.ceil(bond.score / D4_AVG) - 1, 0), 0);
 }
 
-function calcAvgRoll(sides) {
+function calcAvgRoll(sides: number) {
   let sum = 0;
   for (let i = 1; i <= sides; ++i) {
     sum += i;
@@ -26,8 +26,8 @@ function calcAvgRoll(sides) {
   return sum / sides;
 }
 
-function monthsToStr(months) {
-  const pluralize = (word, n) => n !== 1 ? word + 's' : word;
+function monthsToStr(months: number) {
+  const pluralize = (word: string, n: number) => n !== 1 ? word + 's' : word;
   const years = Math.floor(months / 12);
   const yearStr = years > 0 ? `${years} ${pluralize('year', years)}, ` : '';
   const remainder = months % 12;
